@@ -159,7 +159,22 @@ footer{margin-top:40px;padding:25px 0;border-top:1px solid var(--line);color:var
 </footer>
 </div>
 
-<script>
+<script>(function(){
+  try{
+    const seen=localStorage.getItem(VERSION_KEY);
+    if(seen && seen!==APP_VERSION && !sessionStorage.getItem("quest-cache-refresh-"+APP_VERSION)){
+      sessionStorage.setItem("quest-cache-refresh-"+APP_VERSION,"1");
+      const u=new URL(location.href);
+      u.searchParams.set("v",APP_VERSION);
+      location.replace(u.toString());
+      return;
+    }
+  }catch(e){}
+})();
+const APP_VERSION = "1.0.0";
+const STORAGE_KEY = "infinite-jest-quest-user-v1";
+const VERSION_KEY = "infinite-jest-quest-version";
+
 const QUESTIONS = [
   {
     "id": 1,
@@ -866,6 +881,38 @@ function wallaceMoment(){
   document.getElementById("moment").textContent=lines[Math.floor(Math.random()*lines.length)];
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
+
+function migrateLegacyState(){
+  try{
+    const legacy=localStorage.getItem("infinite-jest-quest");
+    if(legacy && !localStorage.getItem(STORAGE_KEY)){
+      const old=JSON.parse(legacy);
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({
+        answers: old.answers||{},
+        revealed: old.revealed||{}
+      }));
+    }
+  }catch(e){}
+}
+function loadUserState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    const x=raw?JSON.parse(raw):{};
+    return {
+      answers:(x.answers&&typeof x.answers==="object")?x.answers:{},
+      revealed:(x.revealed&&typeof x.revealed==="object")?x.revealed:{}
+    };
+  }catch(e){return {answers:{},revealed:{}};}
+}
+function saveUserState(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    localStorage.setItem(VERSION_KEY,APP_VERSION);
+  }catch(e){}
+}
+migrateLegacyState();
+let state=loadUserState();
+
 function render(){
   quiz.innerHTML = QUESTIONS.map(q=>{
     const a=q.answer;
