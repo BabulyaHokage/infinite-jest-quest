@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111">
+<title>Бесконечная шутка — Квест</title>
+<style>
+:root{
+  --bg:#2d5a4e; --paper:#f8f5ed; --ink:#171717; --muted:#777268;
+  --red:#b51218; --line:#cfc8bb; --shadow:0 12px 35px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+linear-gradient(rgba(255,255,255,.16) 2px,transparent 2px) 50% 13%/100% 38% no-repeat,
+linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.16) calc(50% - 1px),rgba(255,255,255,.16) calc(50% + 1px),transparent calc(50% + 1px)) 50% 13%/100% 38% no-repeat,
+radial-gradient(circle at 50% 28%,rgba(255,255,255,.10),transparent 28rem),
+linear-gradient(135deg,#274d43,#356b5b 48%,#23483f);
+color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+body:after{content:"";position:fixed;inset:5vh 4vw;pointer-events:none;border:2px solid rgba(255,255,255,.13);box-shadow:inset 0 0 0 8vw rgba(255,255,255,.018);z-index:-1}
+.court-doodle{position:fixed;pointer-events:none;z-index:-1;color:rgba(255,255,255,.13);font:700 10px Arial,sans-serif;letter-spacing:.18em}
+.doodle-a{left:2vw;top:34vh;transform:rotate(-90deg)}.doodle-b{right:2vw;top:64vh;transform:rotate(90deg)}
+.corner-mark{position:absolute;left:18px;bottom:18px;width:45px;height:45px;border-left:2px solid rgba(255,255,255,.22);border-bottom:2px solid rgba(255,255,255,.22);opacity:.6}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;
+background-image:radial-gradient(#000 .45px,transparent .55px);background-size:4px 4px}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 70px}
+.hero{position:relative;padding:48px 42px 42px;background:#111;color:#f5f1e8;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid rgba(255,255,255,.18);border-radius:50%;right:-80px;top:-80px}
+.kicker{font:700 12px/1.2 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e7dcca}
+h1{font-size:clamp(40px,7vw,74px);line-height:.94;margin:18px 0 16px;font-weight:500;max-width:760px;letter-spacing:-.045em}
+.hero-title-line{display:block}
+.hero-title-line:nth-child(2){margin-left:.65em;color:#d7d0c3}
+.hero .orbit{position:absolute;right:12%;bottom:-90px;width:220px;height:220px;border:1px solid rgba(255,255,255,.16);border-radius:50%;animation:slowspin 18s linear infinite}
+.hero .orbit:before,.hero .orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;inset:24px;transform:rotate(55deg)}
+.hero .orbit:after{inset:62px;transform:rotate(-28deg)}
+.ticker{position:absolute;left:0;right:0;bottom:0;overflow:hidden;white-space:nowrap;border-top:1px solid rgba(255,255,255,.14);padding:8px 0;font:700 9px Arial,sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.46)}
+.ticker span{display:inline-block;animation:marquee 28s linear infinite}
+@keyframes marquee{to{transform:translateX(-100%)}}
+.mario-corner{position:absolute;right:24px;bottom:42px;width:78px;height:78px;opacity:.72;transform:rotate(-5deg);animation:mariofloat 4.2s ease-in-out infinite}
+.mario-head{position:absolute;width:16px;height:16px;border-radius:50%;background:#d7d0c3;left:36px;top:2px}
+.mario-body{position:absolute;width:34px;height:24px;border-radius:12px 12px 4px 4px;background:#d7d0c3;left:25px;top:20px;transform:rotate(-12deg)}
+.mario-body:after{content:"";position:absolute;width:43px;height:3px;background:#d7d0c3;left:-10px;top:22px;transform:rotate(16deg)}
+.mario-wheel{position:absolute;width:30px;height:30px;border:3px solid #d7d0c3;border-radius:50%;bottom:4px}
+.mario-wheel:after{content:"";position:absolute;inset:7px;border:1px solid #d7d0c3;border-radius:50%}
+.mario-wheel.w1{left:10px}.mario-wheel.w2{right:8px}
+@keyframes mariofloat{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-4px)}}
+.subtitle{max-width:650px;color:#d7d0c3;font-size:18px}
+.hero-note{margin-top:30px;font:12px Arial,sans-serif;color:#aaa;text-transform:uppercase;letter-spacing:.12em}
+.controls{position:sticky;top:0;z-index:10;background:rgba(45,90,78,.92);backdrop-filter:blur(8px);padding:14px 0;border-bottom:1px solid var(--line)}
+.control-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.filter{font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);background:var(--paper);padding:11px 14px;cursor:pointer}
+button{transition:transform .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);box-shadow:4px 4px 0 rgba(0,0,0,.12)}
+button.primary{position:relative;overflow:hidden}
+button.primary:after{content:"";position:absolute;top:-30%;bottom:-30%;width:24px;left:-40px;background:rgba(255,255,255,.22);transform:skewX(-18deg);animation:buttonshine 4.5s ease-in-out infinite}
+@keyframes buttonshine{0%,65%{left:-40px}82%,100%{left:110%}}
+.ink-slash{position:absolute;right:-14px;top:48px;width:72px;height:2px;background:rgba(181,18,24,.16);transform:rotate(-7deg);transition:width .4s ease}
+.card:hover .ink-slash{width:105px}
+.card:nth-child(6n) .ink-slash{transform:rotate(6deg);width:42px}
+.card:nth-child(10n) .ink-slash{display:none}
+button.primary{background:var(--red);color:white;border-color:var(--red)}
+button.ghost{border-color:var(--line)}
+.progress{margin-left:auto;font:700 12px Arial,sans-serif;white-space:nowrap}
+.bar{height:4px;background:#d8d1c5;margin-top:12px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--red);width:0;transition:width .35s ease}
+.card{position:relative;margin:18px 0;background:var(--paper);border:1px solid var(--line);box-shadow:0 5px 18px rgba(0,0,0,.05);padding:24px 24px 20px;overflow:hidden}
+.card.done{border-left:5px solid var(--red)}
+.num{font:700 11px Arial,sans-serif;color:var(--red);letter-spacing:.12em}
+.question{font-size:21px;line-height:1.35;margin:8px 0 18px}
+.answerbox{width:100%;min-height:74px;resize:vertical;border:1px solid #bdb5a8;background:white;padding:12px;font:17px Georgia,serif;color:var(--ink);outline:none}
+.answerbox:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(181,18,24,.10)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.reveal{background:#171717;color:white;border-color:#171717}
+.result{display:none;margin-top:14px;padding:15px 16px;background:#ece7dc;border-left:4px solid var(--red)}
+.result.open{display:block;animation:appear .25s ease}
+.result .label{font:700 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.result .text{font-size:18px;margin-top:5px}
+.locked{color:var(--muted);font-style:italic}
+.small{font:12px Arial,sans-serif;color:var(--muted)}
+.mark{margin-left:auto}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bdb5a8;margin-right:7px}.done .dot{background:var(--red)}
+.smoke{position:absolute;right:30px;top:12px;width:22px;height:45px;opacity:.25;pointer-events:none;animation:floatsmoke 3.8s ease-in-out infinite}
+.smoke:before,.smoke:after{content:"";position:absolute;border:2px solid #888;border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;width:14px;height:25px;animation:smoke 1.8s ease-out forwards}
+.smoke:after{left:7px;top:7px;animation-delay:.2s}
+.tennis-ball{position:absolute;width:20px;height:20px;border-radius:50%;background:#c9d62e;right:22px;bottom:20px;box-shadow:0 0 0 1px rgba(0,0,0,.18);opacity:.8;animation:floatball 3.4s ease-in-out infinite}
+.card.tennis .tennis-ball{opacity:.85}
+.card.tennis:nth-child(3n) .tennis-ball{animation-delay:-1.1s}
+.card.tennis:nth-child(4n) .tennis-ball{animation-duration:4.1s}
+.card.tennis.bounce .tennis-ball{animation:roll 1.1s cubic-bezier(.2,.8,.2,1)}
+.escalate{font:700 12px Arial,sans-serif;color:var(--muted);margin:25px 0 8px}
+footer{margin-top:40px;padding:25px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes matchpoint{0%{box-shadow:0 0 0 0 rgba(181,18,24,.3)}45%{box-shadow:0 0 0 7px rgba(181,18,24,.08)}100%{box-shadow:0 0 0 0 rgba(181,18,24,0)}}
+.card.match-point{animation:matchpoint .65s ease}
+@keyframes smoke{0%{opacity:0;transform:translateY(8px) rotate(0)}30%{opacity:.5}100%{opacity:0;transform:translateY(-32px) translateX(8px) rotate(25deg)}}
+@keyframes roll{0%{right:-24px;transform:rotate(0)}35%{right:28%;transform:rotate(260deg)}65%{right:65%;transform:rotate(620deg)}100%{right:105%;transform:rotate(1000deg)}}
+@keyframes slowspin{to{transform:rotate(360deg)}}
+.racquet{position:absolute;right:25%;top:25px;width:58px;height:105px;transform:rotate(28deg);opacity:.22;animation:racquetfloat 5s ease-in-out infinite}
+.racquet:before{content:"";position:absolute;left:4px;top:0;width:50px;height:62px;border:2px solid #f5f1e8;border-radius:50%}
+.racquet i{position:absolute;left:28px;top:56px;width:2px;height:45px;background:#f5f1e8;transform:rotate(-5deg)}
+.racquet b{position:absolute;left:20px;top:94px;width:18px;height:7px;border:2px solid #f5f1e8;border-radius:5px}
+.hero-ball{position:absolute;width:12px;height:12px;border-radius:50%;background:#c9d62e;right:31%;top:112px;box-shadow:0 0 12px rgba(201,214,46,.45);animation:heroBounce 3.8s ease-in-out infinite}
+@keyframes racquetfloat{0%,100%{transform:rotate(28deg) translateY(0)}50%{transform:rotate(22deg) translateY(7px)}}
+@keyframes heroBounce{0%,100%{transform:translate(0,0)}50%{transform:translate(42px,18px)}}
+@keyframes cardin{from{opacity:0;transform:translateY(12px) rotate(.25deg)}to{opacity:1;transform:none}}
+@keyframes floatball{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-18px,-7px) rotate(180deg)}}
+@keyframes floatsmoke{0%{opacity:0;transform:translate(0,8px) scale(.8)}35%{opacity:.32}100%{opacity:0;transform:translate(8px,-25px) scale(1.15)}}
+@keyframes flicker{0%,100%{opacity:1}48%{opacity:.76}50%{opacity:.92}52%{opacity:.72}}
+.card{animation:cardin .42s ease both}
+.card:nth-child(3n){transform:rotate(.15deg)}
+.card:nth-child(5n){transform:rotate(-.12deg)}
+.card:nth-child(7n){animation-delay:.08s}
+.card:nth-child(11n){animation-delay:.16s}
+.card:hover{box-shadow:0 12px 28px rgba(0,0,0,.09);transform:translateY(-2px) rotate(0)!important}
+.kicker{animation:flicker 5s infinite}
+.answerbox::placeholder{color:#9b958a}
+@media(max-width:650px){
+ .wrap{padding:12px 10px 45px}.hero{padding:34px 22px 30px}.question{font-size:19px}.card{padding:19px 17px}
+ .progress{width:100%;margin-left:0}.controls{top:0}.subtitle{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="court-doodle doodle-a">ENFIELD TENNIS ACADEMY</div>
+<div class="court-doodle doodle-b">ESCHATON / 00:00</div>
+<div class="wrap">
+<header class="hero"><div class="corner-mark"></div>
+  <div class="kicker">Квест · 135 вопросов · рабочая версия</div>
+  <h1><span class="hero-title-line">Бесконечная</span><span class="hero-title-line">шутка</span></h1><div class="orbit"></div>
+<div class="racquet" aria-hidden="true"><i></i><b></b></div>
+<div class="hero-ball"></div>
+  <div class="subtitle">Проверка памяти, внимательности и способности добровольно искать ответ на вопрос, который совершенно не обязан был вам понадобиться.</div>
+  <div class="hero-note">Ответы открываются только по вашему требованию.</div>
+  <div class="mario-corner" aria-label="Марио в инвалидной коляске" title="Марио">
+  <div class="mario-head"></div><div class="mario-body"></div><div class="mario-wheel w1"></div><div class="mario-wheel w2"></div>
+</div>
+<div class="ticker"><span>ЭНФИЛД · ЭННЕТ-ХАУС · ЭСХАТОН · ГЕЙТЛИ · МАДАМ ПСИХОЗ · КЛИППЕРТОН · </span><span>ЭНФИЛД · ЭННЕТ-ХАУС · ЭСХАТОН · ГЕЙТЛИ · МАДАМ ПСИХОЗ · КЛИППЕРТОН · </span></div>
+</header>
+
+<section class="controls">
+  <div class="control-row">
+    <button class="primary" onclick="showAll()">Показать доступные ответы</button>
+    <button class="ghost" onclick="hideAll()">Скрыть ответы</button>
+    <button class="ghost" onclick="filterCards('all')">Все</button>
+    <button class="ghost" onclick="filterCards('ready')">С ответом</button>
+    <button class="ghost" onclick="filterCards('todo')">Ответ пока заперт</button>
+    <button class="ghost" onclick="wallaceMoment()">Не нажимать</button>
+    <span class="progress" id="progress">0 / 135</span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</section>
+
+<main id="quiz"></main>
+<footer>
+  <b>Состояние проекта:</b> ответы добавляются по мере чтения.<br>
+  Ваши ответы сохраняются локально в этом браузере. Интернет для прохождения не нужен.
+  <div id="moment" style="margin-top:14px;font-style:italic"></div>
+</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    "id": 1,
+    "question": "На что по словам брата был похож Хэл Инканденца в своей красной пижаме-комбинезоне?",
+    "answer": "пожарный гидрант"
+  },
+  {
+    "id": 2,
+    "question": "Что было изображено на картине, которую Эрдеди купил у своей знакомой художницы?",
+    "answer": "романтическая сцена: порноактриса и актёр"
+  },
+  {
+    "id": 3,
+    "question": "Какую газировку пил Хэл на приеме у “профессионального собеседника”?",
+    "answer": "Seven-Up"
+  },
+  {
+    "id": 4,
+    "question": "Сколько подушек требовалось брату Хэла Марио?",
+    "answer": "4 подушки"
+  },
+  {
+    "id": 5,
+    "question": "Где жена атташе по медицине обычно проводила время в среду вечером?",
+    "answer": "за теннисом с другими жёнами"
+  },
+  {
+    "id": 6,
+    "question": "За что мамка Уордин бьет ее по спине вешалками?",
+    "answer": "из-за Роя Тони, который PDF"
+  },
+  {
+    "id": 7,
+    "question": "Какими духами пахла записка с номером телефона и важной информацией?",
+    "answer": "«Эмбуш»"
+  },
+  {
+    "id": 8,
+    "question": "Какой пунктик есть у некоторых женщин?",
+    "answer": "«накормить моего мужчину»"
+  },
+  {
+    "id": 9,
+    "question": "Какой был вкус у щепотки табака «Кадьяк»?",
+    "answer": ""
+  },
+  {
+    "id": 10,
+    "question": "Из-за чего Дон Гейтли попал в крупные неприятности, после которых наконец взялся за ум и задумался о карме?",
+    "answer": "за налёт на дом помощника прокурора"
+  },
+  {
+    "id": 11,
+    "question": "Что высветил фонарик между настольным ТП и плакатами с теннисистами?",
+    "answer": "лицо в полу"
+  },
+  {
+    "id": 12,
+    "question": "На что Джеймс Орин Инканденца - единственный отпрыск когда-то лучшего американского теннисиста, а потом многообещающего юного актера - по своему почину потратил теннисную стипендию?",
+    "answer": "на среднее и дальнейшее образование"
+  },
+  {
+    "id": 13,
+    "question": "Чем пахло в палате Кейт Гомперт?",
+    "answer": "палёной пылью, слащавым парфюмом медбрата, который за ней присматривал"
+  },
+  {
+    "id": 14,
+    "question": "Сколько таблеток Парната приняла Кэтрин?",
+    "answer": "110"
+  },
+  {
+    "id": 15,
+    "question": "Из-за чего Герхардта Штитта попросили уйти из тренерского состава лагеря имени Ника Боллетьери?",
+    "answer": "из-за прискорбного случая с хлыстом"
+  },
+  {
+    "id": 16,
+    "question": "Какого цвета была маленькая сумочка Стипли?",
+    "answer": "глянцево-чёрная"
+  },
+  {
+    "id": 17,
+    "question": "У кого было собственное полотенце черного цвета?",
+    "answer": "Стайс"
+  },
+  {
+    "id": 18,
+    "question": "Какие шнурки в кроссовках у Кента Блотта?",
+    "answer": "цветные шнурки с игрушками-наконечниками от передачи «Мистер Попрыгайчик»"
+  },
+  {
+    "id": 19,
+    "question": "Как называлась модель кинематографической треноги, которую Марио, Миллисента и Хэл обнаружили в зарослях?",
+    "answer": "Хаски модели TL с рифлёными резиновыми наконечниками на ножках"
+  },
+  {
+    "id": 20,
+    "question": "От чего неторопливо умирала жена Марата?",
+    "answer": "от рестеноза коронарного стента"
+  },
+  {
+    "id": 21,
+    "question": "Какие были шторы в «Игрушках Хунга»?",
+    "answer": "огромные, ярко-красные, с лиловыми горами и летающими змеями с кожаными крыльями"
+  },
+  {
+    "id": 22,
+    "question": "Кем был основан реабилитационный пансионат пансионатного типа для алкоголиков и наркоманов «Эннет-Хаус»?",
+    "answer": "мужик, который не пользуется даже именем"
+  },
+  {
+    "id": 23,
+    "question": "Сколько кг кирпичей было в бочке?",
+    "answer": "900 кг"
+  },
+  {
+    "id": 24,
+    "question": "Что напоминает кабинет Стива Макгаррета?",
+    "answer": "библиотека поместного дворянина"
+  },
+  {
+    "id": 25,
+    "question": "Что такое «Джарвик-IX»?",
+    "answer": "внешнее искусственное сердце"
+  },
+  {
+    "id": 26,
+    "question": "Что такое ТЗ?",
+    "answer": "транслируемая заставка"
+  },
+  {
+    "id": 27,
+    "question": "Где Аксфорд с Пемулисом прячут сосисочный лоток?",
+    "answer": "под старым парусом Ярмутского яхт-клуба в кузове подержанного тягача"
+  },
+  {
+    "id": 28,
+    "question": "Какой рост был у Джима в 10 лет?",
+    "answer": ""
+  },
+  {
+    "id": 29,
+    "question": "Как Марио называет ярко-белую фуражку Пемулиса?",
+    "answer": ""
+  },
+  {
+    "id": 30,
+    "question": "Что надо сказать, чтобы отказаться от внешкольного свидания так, чтобы больше не приглашали?",
+    "answer": ""
+  },
+  {
+    "id": 31,
+    "question": "Что было в стаканчике, который пропал из холодильника жильцов?",
+    "answer": ""
+  },
+  {
+    "id": 32,
+    "question": "Как называется радиопередача сразу перед полуночной передачей Мадам Психоз?",
+    "answer": ""
+  },
+  {
+    "id": 33,
+    "question": "Какой десерт подает Аврил,когда в гостях Хэл?",
+    "answer": ""
+  },
+  {
+    "id": 34,
+    "question": "За сколько долларов США можно получить переносной сейф из двухслойной стали с тройной комбинацией для бритвы и зубной щетки?",
+    "answer": ""
+  },
+  {
+    "id": 35,
+    "question": "Где в тюрьме прячут этиловый спирт для стерилизации швейных игл, который получают, взяв полфрукта из столовки, размяв, добавив воды и выдавив кашицу в зиплок?",
+    "answer": ""
+  },
+  {
+    "id": 36,
+    "question": "В чем заключалось невротическое убеждение самой мучительной на данный момент любви подруги Джоэль ван Дайн Молли Ноткин?",
+    "answer": ""
+  },
+  {
+    "id": 37,
+    "question": "Что Джоэль запретила Джиму вешать на стену после ухода Орина и задвинула под кровать?",
+    "answer": ""
+  },
+  {
+    "id": 38,
+    "question": "Сколько живописных гектаров широких лугов, клеверных тропинок и топологически революционных сооружений занимает Энфилдская теннисная академия?",
+    "answer": ""
+  },
+  {
+    "id": 39,
+    "question": "Как называется журнал с касс супермаркетов, который читает Латеральная Алиса Мур, забив ими приемную Ч.Т.?",
+    "answer": ""
+  },
+  {
+    "id": 40,
+    "question": "Сколько лет было Джону Уэйну, лучшему юноше-игроку Энфилдской академии за многие годы, когда его впервые приметил д-р Инканденца, снимавший что-то свое ранее про людей по имени Джон Уэйн?",
+    "answer": ""
+  },
+  {
+    "id": 41,
+    "question": "Какого цвета волосы у Шарлотты Трит?",
+    "answer": ""
+  },
+  {
+    "id": 42,
+    "question": "Сколько лет было Хэлу, когда его старший брат Орин бросил теннис?",
+    "answer": ""
+  },
+  {
+    "id": 43,
+    "question": "Как расшифровывается СКОЗА?",
+    "answer": ""
+  },
+  {
+    "id": 44,
+    "question": "На чем Джоэль попросила расписаться Орина, когда подошла к нему на мероприятии в честь Дня Колумба?",
+    "answer": ""
+  },
+  {
+    "id": 45,
+    "question": "Где находился мужской туалет, кабинку которого Бедный Тони обустроил так уютно, как только мог?",
+    "answer": ""
+  },
+  {
+    "id": 46,
+    "question": "Почему тренер Барри Лоуч едва ли не молится на Марио?",
+    "answer": ""
+  },
+  {
+    "id": 47,
+    "question": "Сколько для Эсхатона требуется человек и мячей?",
+    "answer": ""
+  },
+  {
+    "id": 48,
+    "question": "Что в Эсхатоне обозначает красная кепочка?",
+    "answer": ""
+  },
+  {
+    "id": 49,
+    "question": "В чем заключается кардинальный принцип бостонских АА (оним словом)?",
+    "answer": ""
+  },
+  {
+    "id": 50,
+    "question": "Что было написано фломастером на глянцевой фотографии 16*20 крокодилов или аллигаторов?",
+    "answer": ""
+  },
+  {
+    "id": 51,
+    "question": "Какой у Эухенио Мартинеза термин для Болезни?",
+    "answer": ""
+  },
+  {
+    "id": 52,
+    "question": "Где Джоэль провела пять дней до своего приезда в Эннет-Хаус?",
+    "answer": ""
+  },
+  {
+    "id": 53,
+    "question": "Кто после Джоффри второй по трясучести ногой в помещении?",
+    "answer": ""
+  },
+  {
+    "id": 54,
+    "question": "Как называется объединение, основанное на философии о Внутреннем ребенке?",
+    "answer": ""
+  },
+  {
+    "id": 55,
+    "question": "Если бы Джеймс Инканденца оценивал свой брак, сколько бы он ему поставил?",
+    "answer": ""
+  },
+  {
+    "id": 56,
+    "question": "В какой день в столовой ЭТА ежегодно демонстрируют развлекательное кино Марио?",
+    "answer": ""
+  },
+  {
+    "id": 57,
+    "question": "Кого вспоминает Лайл во мраке качалки на День Взаимозависимости?",
+    "answer": ""
+  },
+  {
+    "id": 58,
+    "question": "О чем в последнее время мечтает Антон Дусетт?",
+    "answer": ""
+  },
+  {
+    "id": 59,
+    "question": "Какой фильм Джеймс О. Инканденцы аудитория возненавидела больше всего?",
+    "answer": ""
+  },
+  {
+    "id": 60,
+    "question": "С какого факта берет начало легенда о Клиппертоне?",
+    "answer": ""
+  },
+  {
+    "id": 61,
+    "question": "Что хваленые чикагские «Сикенген, Смит и Люнден» убедили сделать «Форд»?",
+    "answer": ""
+  },
+  {
+    "id": 62,
+    "question": "У кого хранится особый ключ от люкса Клиппертона?",
+    "answer": ""
+  },
+  {
+    "id": 63,
+    "question": "Что предполагает третий из 12 Шагов бостонских АА?",
+    "answer": ""
+  },
+  {
+    "id": 64,
+    "question": "Кем был органический отец Дона?",
+    "answer": ""
+  },
+  {
+    "id": 65,
+    "question": "Кто и когда придумал “боковушки”?",
+    "answer": ""
+  },
+  {
+    "id": 66,
+    "question": "Какая марка машины у Пэт Монтесян, на которой Дон Гейтли ездит минимум 2 раза в неделю в «Пьюрити Суприм Маркет»?",
+    "answer": ""
+  },
+  {
+    "id": 67,
+    "question": "Где Гейтли решил купить новичкам шнягу для омлета?",
+    "answer": ""
+  },
+  {
+    "id": 68,
+    "question": "С чем по личной теории Тома Флатто связана притягательность?",
+    "answer": ""
+  },
+  {
+    "id": 69,
+    "question": "Что пугало Джима так же, как скрип кровати пугал его отца?",
+    "answer": ""
+  },
+  {
+    "id": 70,
+    "question": "Почему Хэл ненавидит небесно-облачный узор?",
+    "answer": ""
+  },
+  {
+    "id": 71,
+    "question": "Какая подпись на картинке рядом с табличкой с именем Литеральной Алисы Мур?",
+    "answer": ""
+  },
+  {
+    "id": 72,
+    "question": "Как Орин во время вечернего раунда «Семейной викторины» однажды охарактеризовал Аврил?",
+    "answer": ""
+  },
+  {
+    "id": 73,
+    "question": "В чем заключается Первый шаг УРОТа?",
+    "answer": ""
+  },
+  {
+    "id": 74,
+    "question": "Сколько было времени, когда Рэнди Ленц однажды в среду после «Бруклайнской молодежи» АА на Бикон-стрит у Чеснат-Хилл добрался до дома?",
+    "answer": ""
+  },
+  {
+    "id": 75,
+    "question": "Как жильцы Эннет-Хауса называют мешки «Хефти»?",
+    "answer": ""
+  },
+  {
+    "id": 76,
+    "question": "Что было написано на вышивке на двери доктора Раск?",
+    "answer": ""
+  },
+  {
+    "id": 77,
+    "question": "Из-за кого у Ленца появился фобический страх часов?",
+    "answer": ""
+  },
+  {
+    "id": 78,
+    "question": "Что такое “звук” по мнению Торпа?",
+    "answer": ""
+  },
+  {
+    "id": 79,
+    "question": "Какому мнемоническому стишку Уотсон пытался научить Сопло?",
+    "answer": ""
+  },
+  {
+    "id": 80,
+    "question": "Как называется крайне популярное шоу об аэробике для домашнего просмотра, в котором раз или два папаша Брюса Грина появлялся в качестве приглашенного гостя?",
+    "answer": ""
+  },
+  {
+    "id": 81,
+    "question": "Что в походке Рэнди Ленца удерживало Грина его от попытки того окликнуть?",
+    "answer": ""
+  },
+  {
+    "id": 82,
+    "question": "В какой день недели был девятнадцатый день рождения Марио Инканденцы?",
+    "answer": ""
+  },
+  {
+    "id": 83,
+    "question": "Чем Орин татуировал плечо Марио, когда тому было 6 лет?",
+    "answer": ""
+  },
+  {
+    "id": 84,
+    "question": "Где висит постер с каллиграфической надписью “На всём, что я отпустил, остались царапины от когтей”?",
+    "answer": ""
+  },
+  {
+    "id": 85,
+    "question": "Что Гейтли всегда про себя звал Большим Вопросительным Знаком?",
+    "answer": ""
+  },
+  {
+    "id": 86,
+    "question": "Что написано на табличке окошка для подносов в столовой ЭТА?",
+    "answer": ""
+  },
+  {
+    "id": 87,
+    "question": "Где родители Тьмы познакомились и влюбились?",
+    "answer": ""
+  },
+  {
+    "id": 88,
+    "question": "От чего у миссис Кларк случился нервный озноб, что привело к баклажановой меланзанье два дня подряд?",
+    "answer": ""
+  },
+  {
+    "id": 89,
+    "question": "Какое развлечение сожрало отца Стипли?",
+    "answer": ""
+  },
+  {
+    "id": 90,
+    "question": "На каком музыкальном инструменте играл Джоффри Дэй в детстве?",
+    "answer": ""
+  },
+  {
+    "id": 91,
+    "question": "На какой глубине находится служебный туннель под Шоу-кортами?",
+    "answer": ""
+  },
+  {
+    "id": 92,
+    "question": "Почтовый адрес журнала «Момент»?",
+    "answer": ""
+  },
+  {
+    "id": 93,
+    "question": "Что обнаружилось в середине сентября на корте 6 во время утренней тренировки?",
+    "answer": ""
+  },
+  {
+    "id": 94,
+    "question": "Где находится «Мановар-гриль»?",
+    "answer": ""
+  },
+  {
+    "id": 95,
+    "question": "Как называется бессменный любимчик Марио среди всех развлечений их покойного отца?",
+    "answer": ""
+  },
+  {
+    "id": 96,
+    "question": "Какой неприкрытый тезис всегда нравился умудренным зрителям в «Американском веке через кирпич»?",
+    "answer": ""
+  },
+  {
+    "id": 97,
+    "question": "Что такое “Ряд отрицания”?",
+    "answer": ""
+  },
+  {
+    "id": 98,
+    "question": "Как называется растворимый кофе, который даже не растворяется до конца?",
+    "answer": ""
+  },
+  {
+    "id": 99,
+    "question": "Где Ленц взял глянцевые черные усы?",
+    "answer": ""
+  },
+  {
+    "id": 100,
+    "question": "В чем заключается секрет бега на высоких каблуках?",
+    "answer": ""
+  },
+  {
+    "id": 101,
+    "question": "Семейное прозвище Джоэль?",
+    "answer": ""
+  },
+  {
+    "id": 102,
+    "question": "Когда состоялась первая встреча Джоэль со всей несчастной ячейкой общества Инканденц?",
+    "answer": ""
+  },
+  {
+    "id": 103,
+    "question": "Какой номер у комнаты тренера Шмитта?",
+    "answer": ""
+  },
+  {
+    "id": 104,
+    "question": "Сколько стоят сигареты “Бенсон & Хеджес” в бакалее «Отец & Сын»?",
+    "answer": ""
+  },
+  {
+    "id": 105,
+    "question": "Какое слово приходит на ум при виде повелительной позы Аврил Инканденцы?",
+    "answer": ""
+  },
+  {
+    "id": 106,
+    "question": "Что напоминал на вкус делавэрский пунш?",
+    "answer": ""
+  },
+  {
+    "id": 107,
+    "question": "Кто автор брошюры про красоту, которую Психоз все время читала по радио?",
+    "answer": ""
+  },
+  {
+    "id": 108,
+    "question": "Как зовут жену Реми?",
+    "answer": ""
+  },
+  {
+    "id": 109,
+    "question": "Почему Мадам Психоз пропустила похороны Автора?",
+    "answer": ""
+  },
+  {
+    "id": 110,
+    "question": "Какая форма была у особой подарочной бутылки ограниченного выпуска спиртного бренда «Купажированное виски “Уайлд Тёки”»?",
+    "answer": ""
+  },
+  {
+    "id": 111,
+    "question": "Как по словам Молли Ноткин на самом деле зовут Мадам Психоз?",
+    "answer": ""
+  },
+  {
+    "id": 112,
+    "question": "Сколько четырехдолларовых маффинов с отрубями из пекарни-кондитерской в Кливленд-Серкл съел Хэл?",
+    "answer": ""
+  },
+  {
+    "id": 113,
+    "question": "Как жена Элдреда Юэлла называет душу?",
+    "answer": ""
+  },
+  {
+    "id": 114,
+    "question": "Какой повторяющийся кошмар мучил Гейтли с тех пор, как он сдался, Пришел и протрезвел?",
+    "answer": ""
+  },
+  {
+    "id": 115,
+    "question": "С какой скоростью может двигаться даже заурядный призрак?",
+    "answer": ""
+  },
+  {
+    "id": 116,
+    "question": "Какую привычку военного полицейского Гейтли до сих пор считает отвратительной?",
+    "answer": ""
+  },
+  {
+    "id": 117,
+    "question": "Как расшифровывается ЦИРК среди бостонских АА?",
+    "answer": ""
+  },
+  {
+    "id": 118,
+    "question": "Как звали пожилую даму, которая была соседкой Гейтли, когда он с матерью жил под одним кровом с военным полицейским?",
+    "answer": ""
+  },
+  {
+    "id": 119,
+    "question": "Кто такой Мистер Мужик?",
+    "answer": ""
+  },
+  {
+    "id": 120,
+    "question": "Про кого был анекдот Тьмы?",
+    "answer": ""
+  },
+  {
+    "id": 121,
+    "question": "Где находился коэффициент интеллекта Брандта по шкале Стэнфорда-Бине?",
+    "answer": ""
+  },
+  {
+    "id": 122,
+    "question": "Чем всегда пахло изо рта у Кенкля?",
+    "answer": ""
+  },
+  {
+    "id": 123,
+    "question": "Что не смог одолеть Гейтли на уроке английского в десятом классе?",
+    "answer": ""
+  },
+  {
+    "id": 124,
+    "question": "Как погиб отец-недотепа Ч.Т.?",
+    "answer": ""
+  },
+  {
+    "id": 125,
+    "question": "За сколько секунд Гейтли пробегал 40 ярдов в седьмом классе?",
+    "answer": ""
+  },
+  {
+    "id": 126,
+    "question": "Любимая фраза Факельмана?",
+    "answer": ""
+  },
+  {
+    "id": 127,
+    "question": "Где работала Памела Хоффман-Джин?",
+    "answer": ""
+  },
+  {
+    "id": 128,
+    "question": "Какое редчайшее нервное расстройство диагностировали у звездного силового форварда йельских “Бульдогов”?",
+    "answer": ""
+  },
+  {
+    "id": 129,
+    "question": "В какой роли снискал наибольшую известность Косгров Уотт?",
+    "answer": ""
+  },
+  {
+    "id": 130,
+    "question": "На чем ни разу не катался Хэл?",
+    "answer": ""
+  },
+  {
+    "id": 131,
+    "question": "Где провела свои последние годы мать Самого?",
+    "answer": ""
+  },
+  {
+    "id": 132,
+    "question": "От каких некоторых проблем страдает Тутти?",
+    "answer": ""
+  },
+  {
+    "id": 133,
+    "question": "Как зовут богиню скорости и легкой поступи?",
+    "answer": ""
+  },
+  {
+    "id": 134,
+    "question": "Кого по мнению эташников напоминает старший тренер Барри Лоуч?",
+    "answer": ""
+  },
+  {
+    "id": 135,
+    "question": "Как называлась частушка, которую любил петь Кайт?",
+    "answer": ""
+  }
+];
+const STORAGE = "infinite-jest-quest-v1";
+const state = JSON.parse(localStorage.getItem(STORAGE) || '{"inputs":{},"revealed":{},"correct":{}}');
+const quiz = document.getElementById("quiz");
+
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state)); updateProgress();}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const effects = {
+  tennis: [3,5,18,19,28,38,40,42,47,48,56,65,70,82,91,103,125,130,134],
+  smoke: [7,9,10,18,25,31,35,51,66,75,98,104,106,110,114,116,117]
+};
+
+function typeOf(n){
+  if(effects.tennis.includes(n)) return "tennis";
+  if(effects.smoke.includes(n)) return "smoke";
+  return "";
+}
+
+function wallaceMoment(){
+  const lines=[
+    "Вы нажали. Теперь это тоже часть квеста.",
+    "Ничего не произошло. Это, вероятно, важно.",
+    "Возможно, стоило сначала прочитать вопрос.",
+    "Система зарегистрировала ваше решение.",
+    "Это не кнопка. Это социальный эксперимент."
+  ];
+  document.getElementById("moment").textContent=lines[Math.floor(Math.random()*lines.length)];
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+function render(){
+  quiz.innerHTML = QUESTIONS.map(q=>{
+    const a=q.answer;
+    const val=state.inputs[q.id]||"";
+    const rev=state.revealed[q.id];
+    const cls=typeOf(q.id);
+    const ready=!!a;
+    return `<article class="card ${val?'done':''} ${cls}" data-id="${q.id}" data-ready="${ready}">
+      <div class="num">ВОПРОС ${String(q.id).padStart(3,'0')} <span class="mark"><span class="dot"></span>${ready?'ответ найден':'ответ пока заперт'}</span></div>
+      <div class="question">${esc(q.question)}</div>
+      <div class="ink-slash" aria-hidden="true"></div>
+      <textarea class="answerbox" placeholder="Ваш ответ — сначала попробуйте сами..." data-input="${q.id}">${esc(val)}</textarea>
+      <div class="actions">
+        ${ready ? `<button class="reveal" onclick="toggleAnswer(${q.id})">${rev?'Скрыть ответ':'Показать ответ'}</button>` : `<span class="locked">🔒 Ответ пока заперт. Книга ещё не дочитана.</span>`}
+        ${val?`<button class="ghost" onclick="clearInput(${q.id})">Стереть мой ответ</button>`:""}
+      </div>
+      ${ready?`<div class="result ${rev?'open':''}" id="result-${q.id}">
+        <div class="label">Ответ</div>
+        <div class="text">${esc(a)}</div>
+      </div>`:""}
+      ${cls.includes("tennis")?'<span class="tennis-ball"></span>':''}
+      ${cls.includes("smoke")?'<span class="smoke"></span>':''}
+    </article>`;
+  }).join("");
+  document.querySelectorAll("[data-input]").forEach(el=>{
+    el.addEventListener("input",e=>{state.inputs[e.target.dataset.input]=e.target.value; save();});
+  });
+  updateProgress();
+}
+
+function toggleAnswer(id){
+  if(!QUESTIONS[id-1].answer) return;
+  state.revealed[id]=!state.revealed[id]; save();
+  const card=document.querySelector(`[data-id="${id}"]`);
+  const result=document.getElementById(`result-${id}`);
+  const btn=card.querySelector(".reveal");
+  result.classList.toggle("open",state.revealed[id]);
+  if(state.revealed[id]){
+    card.classList.add("match-point");
+    setTimeout(()=>card.classList.remove("match-point"),650);
+  }
+  btn.textContent=state.revealed[id]?"Скрыть ответ":"Показать ответ";
+  if(typeOf(id)==="tennis" && state.revealed[id]){
+    card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce");
+  }
+  if(typeOf(id)==="smoke" && state.revealed[id]){
+    const s=card.querySelector(".smoke"); s.style.opacity="1"; s.style.animation="none"; void s.offsetWidth; s.style.animation="smoke 1.8s ease-out forwards";
+  }
+}
+function showAll(){QUESTIONS.forEach(q=>{if(q.answer)state.revealed[q.id]=true});save();render();}
+function hideAll(){QUESTIONS.forEach(q=>delete state.revealed[q.id]);save();render();}
+function clearInput(id){delete state.inputs[id];save();render();}
+function updateProgress(){
+  const done=Object.keys(state.inputs).filter(k=>state.inputs[k].trim()).length;
+  document.getElementById("progress").textContent=`${done} / ${QUESTIONS.length}`;
+  document.getElementById("bar").style.width=(done/QUESTIONS.length*100)+"%";
+}
+function filterCards(kind){
+  document.querySelectorAll(".card").forEach(c=>{
+    const ready=c.dataset.ready==="true";
+    c.style.display=(kind==="all"||(kind==="ready"&&ready)||(kind==="todo"&&!ready))?"":"none";
+  });
+}
+render();
+</script>
+</body>
+</html>
